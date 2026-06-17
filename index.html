@@ -3,178 +3,1037 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мясные Палочки</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <title>Рецепты</title>
     <style>
-        * {
+        body {
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5dc;
+            min-height: 100vh;
         }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--tg-theme-bg-color, #ffffff);
-            color: var(--tg-theme-text-color, #000000);
-            padding: 20px;
+
+        /* Главная страница */
+        .main-screen {
+            padding: 15px;
         }
-        
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        
-        h1 {
-            text-align: center;
-            margin-bottom: 20px;
-            font-size: 24px;
-        }
-        
-        .recipe-grid {
+
+        .recipes-container {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 15px;
         }
-        
-        .btn {
-            background: var(--tg-theme-button-color, #2481cc);
-            color: var(--tg-theme-button-text-color, #ffffff);
+
+        .recipe-button {
+            background: linear-gradient(135deg, #4CAF50, #388E3C);
+            color: white;
             border: none;
             padding: 15px;
-            border-radius: 10px;
-            cursor: pointer;
             font-size: 16px;
-            transition: opacity 0.2s;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 20px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 3px 10px rgba(0, 0, 0, 0.2),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            transform: translateY(0);
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            margin: 0 auto;
         }
-        
-        .btn:hover {
-            opacity: 0.8;
+
+        .recipe-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            transform: rotate(30deg);
         }
-        
-        .btn-secondary {
-            background: var(--tg-theme-secondary-bg-color, #f0f0f0);
-            color: var(--tg-theme-text-color, #000000);
+
+        .recipe-button:hover {
+            background: linear-gradient(135deg, #388E3C, #2E7D32);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.3),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.15);
         }
-        
-        .input-group {
-            margin: 20px 0;
+
+        .recipe-button:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.1),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.4),
+                inset 0 2px 5px rgba(0, 0, 0, 0.05);
         }
-        
-        label {
-            display: block;
-            margin-bottom: 10px;
+
+        .stars-container {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 6px;
+        }
+
+        .star-icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        .peppers-container {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .pepper-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Страница рецепта */
+        .recipe-screen {
+            display: none;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .recipe-title {
+            font-size: 24px;
+            margin-bottom: 25px;
             font-weight: bold;
         }
-        
-        input[type="number"] {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid var(--tg-theme-button-color, #2481cc);
-            border-radius: 8px;
-            font-size: 16px;
-            background: var(--tg-theme-bg-color, #ffffff);
-            color: var(--tg-theme-text-color, #000000);
+
+        .input-group {
+            margin: 15px 0;
         }
-        
-        .result-box {
-            background: var(--tg-theme-secondary-bg-color, #f5f5f5);
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
+
+        .input-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
         }
-        
-        .result-item {
-            margin: 10px 0;
-            font-size: 16px;
-        }
-        
-        .ingredients {
-            margin-top: 20px;
-        }
-        
-        .ingredient-item {
+
+        .input-field {
             padding: 10px;
-            margin: 5px 0;
-            background: var(--tg-theme-bg-color, #ffffff);
-            border-radius: 5px;
-            border-left: 3px solid var(--tg-theme-button-color, #2481cc);
+            font-size: 16px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            width: 140px;
+            text-align: center;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
         }
-        
-        .hidden {
+
+        .calculate-button {
+            background: linear-gradient(135deg, #4CAF50, #388E3C);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 20px;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 3px 10px rgba(0, 0, 0, 0.2),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            transform: translateY(0);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculate-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            transform: rotate(30deg);
+        }
+
+        .calculate-button:hover {
+            background: linear-gradient(135deg, #388E3C, #2E7D32);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.3),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.15);
+        }
+
+        .calculate-button:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.1),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.4),
+                inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .back-button {
+            background: linear-gradient(135deg, #F44336, #D32F2F);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 3px 10px rgba(0, 0, 0, 0.2),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            transform: translateY(0);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            transform: rotate(30deg);
+        }
+
+        .back-button:hover {
+            background: linear-gradient(135deg, #D32F2F, #B71C1C);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.3),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.15);
+        }
+
+        .back-button:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.1),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.4),
+                inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .or-text {
+            font-size: 18px;
+            margin: 12px 0;
+            font-weight: bold;
+        }
+
+        /* Страница результата */
+        .recipe-result-screen {
             display: none;
+            padding: 20px;
+            min-height: 100vh;
+            background-image: url('Untitled.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
-        
-        .back-btn {
-            margin-bottom: 15px;
+
+        .recipe-result-title {
+            font-size: 24px;
+            margin-bottom: 25px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .recipe-items-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .recipe-item {
+            margin: 10px 0;
+            font-size: 18px;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+            background-color: rgba(0,0,0,0.6);
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+        }
+
+        .ingredient-name {
+            flex-grow: 1;
+            margin-right: 10px;
+        }
+
+        .ingredient-amount {
+            text-align: right;
+            min-width: 70px;
+            font-weight: bold;
+        }
+
+        .meat-amount {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .back-button-result {
+            background: linear-gradient(135deg, #F44336, #D32F2F);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 3px 10px rgba(0, 0, 0, 0.2),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: block;
+            margin: 0 auto 20px auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back-button-result::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            transform: rotate(30deg);
+        }
+
+        .back-button-result:hover {
+            background: linear-gradient(135deg, #D32F2F, #B71C1C);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.3),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.5),
+                inset 0 2px 5px rgba(0, 0, 0, 0.15);
+        }
+
+        .back-button-result:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.1),
+                inset 0 -2px 5px rgba(255, 255, 255, 0.4),
+                inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .main-screen {
+                padding: 10px;
+            }
+            
+            .recipes-container {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                padding: 10px;
+            }
+            
+            .recipe-button {
+                padding: 12px;
+                font-size: 14px;
+                border-radius: 15px;
+                min-height: 70px;
+            }
+            
+            .stars-container {
+                gap: 2px;
+            }
+            
+            .star-icon {
+                width: 12px;
+                height: 12px;
+            }
+            
+            .peppers-container {
+                gap: 3px;
+            }
+            
+            .pepper-icon {
+                width: 16px;
+                height: 16px;
+            }
+            
+            .recipe-screen {
+                padding: 15px;
+            }
+            
+            .recipe-title {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .input-field {
+                padding: 8px;
+                font-size: 14px;
+                width: 120px;
+            }
+            
+            .calculate-button {
+                padding: 12px 20px;
+                font-size: 16px;
+                margin-top: 20px;
+            }
+            
+            .back-button {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+            
+            .or-text {
+                font-size: 16px;
+                margin: 10px 0;
+            }
+            
+            .recipe-result-screen {
+                padding: 15px;
+            }
+            
+            .recipe-result-title {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .recipe-item {
+                font-size: 16px;
+                padding: 10px 15px;
+            }
+            
+            .ingredient-name {
+                font-size: 14px;
+            }
+            
+            .ingredient-amount {
+                font-size: 14px;
+                min-width: 60px;
+            }
+            
+            .meat-amount {
+                font-size: 18px;
+                margin: 15px 0;
+            }
+            
+            .back-button-result {
+                padding: 8px 16px;
+                font-size: 14px;
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-screen {
+                padding: 5px;
+            }
+            
+            .recipes-container {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                padding: 5px;
+            }
+            
+            .recipe-button {
+                padding: 10px;
+                font-size: 12px;
+                border-radius: 12px;
+                min-height: 60px;
+            }
+            
+            .star-icon {
+                width: 10px;
+                height: 10px;
+            }
+            
+            .pepper-icon {
+                width: 14px;
+                height: 14px;
+            }
+            
+            .recipe-screen {
+                padding: 10px;
+            }
+            
+            .recipe-title {
+                font-size: 18px;
+                margin-bottom: 15px;
+            }
+            
+            .input-field {
+                padding: 6px;
+                font-size: 12px;
+                width: 100px;
+            }
+            
+            .calculate-button {
+                padding: 10px 15px;
+                font-size: 14px;
+                margin-top: 15px;
+            }
+            
+            .back-button {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            
+            .or-text {
+                font-size: 14px;
+                margin: 8px 0;
+            }
+            
+            .recipe-result-screen {
+                padding: 10px;
+            }
+            
+            .recipe-result-title {
+                font-size: 18px;
+                margin-bottom: 15px;
+            }
+            
+            .recipe-item {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+            
+            .ingredient-name {
+                font-size: 12px;
+            }
+            
+            .ingredient-amount {
+                font-size: 12px;
+                min-width: 50px;
+            }
+            
+            .meat-amount {
+                font-size: 16px;
+                margin: 10px 0;
+            }
+            
+            .back-button-result {
+                padding: 6px 12px;
+                font-size: 12px;
+                margin-bottom: 10px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Главное меню -->
-        <div id="main-menu">
-            <h1>🥩 Рецепты мясных палочек</h1>
-            <div class="recipe-grid" id="recipe-buttons"></div>
-        </div>
-
-        <!-- Выбор типа расчета -->
-        <div id="calculation-type" class="hidden">
-            <button class="btn back-btn" onclick="showMainMenu()">← Назад</button>
-            <h2 id="selected-recipe-title"></h2>
-            <p style="margin: 20px 0;">Выберите тип расчета:</p>
-            <button class="btn" onclick="selectCalcType('raw')" style="width: 100%; margin: 10px 0;">
-                Количество сырого мяса
-            </button>
-            <button class="btn" onclick="selectCalcType('dry')" style="width: 100%; margin: 10px 0;">
-                Ожидаемое количество сушеного мяса
-            </button>
-        </div>
-
-        <!-- Ввод количества -->
-        <div id="input-screen" class="hidden">
-            <button class="btn back-btn" onclick="showCalculationType()">← Назад</button>
-            <h2>Введите количество (кг)</h2>
-            <div class="input-group">
-                <label id="input-label">Количество:</label>
-                <input type="number" id="meat-input" step="0.001" min="0.001" placeholder="Например: 1.5">
-            </div>
-            <button class="btn" onclick="calculate()" style="width: 100%; margin-top: 20px;">
-                Рассчитать
-            </button>
-        </div>
-
-        <!-- Результаты -->
-        <div id="results" class="hidden">
-            <button class="btn back-btn" onclick="showInputScreen()">← Назад</button>
-            <h2>Результаты расчета</h2>
-            <div class="result-box">
-                <div class="result-item">
-                    <strong>Количество сырого мяса:</strong> 
-                    <span id="raw-result"></span> кг
+    <!-- Главная страница -->
+    <div class="main-screen" id="mainScreen">
+        <h1 style="text-align: center; margin-bottom: 25px; font-size: 24px;">Рецепты</h1>
+        <div class="recipes-container">
+            <button class="recipe-button" onclick="showRecipe('Острые')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
                 </div>
-                <div class="result-item">
-                    <strong>Ожидаемое количество сушеного мяса:</strong> 
-                    <span id="dry-result"></span> кг
+                Острые
+                <div class="peppers-container">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_white.png" alt="Перец" class="pepper-icon">
                 </div>
-            </div>
-            <button class="btn" onclick="showIngredients()" style="width: 100%;">
-                Рассчитать ингредиенты
             </button>
-        </div>
-
-        <!-- Ингредиенты -->
-        <div id="ingredients" class="hidden">
-            <button class="btn back-btn" onclick="showResults()">← Назад</button>
-            <h2>Ингредиенты</h2>
-            <p style="margin: 10px 0;">На <span id="ingredient-base"></span> кг сырого мяса:</p>
-            <div class="ingredients" id="ingredients-list"></div>
-            <button class="btn btn-secondary" onclick="showMainMenu()" style="width: 100%; margin-top: 20px;">
-                К главному меню
+            <button class="recipe-button" onclick="showRecipe('Азия')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Азия
+                <div class="peppers-container">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_white.png" alt="Перец" class="pepper-icon">
+                </div>
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Каролина Рипер')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                </div>
+                Каролина Рипер
+                <div class="peppers-container">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                </div>
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Каррибы')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                </div>
+                Каррибы
+                <div class="peppers-container">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                </div>
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Португалия')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                </div>
+                Португалия
+                <div class="peppers-container">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                </div>
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Мексика')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Мексика
+                <div class="peppers-container">
+                    <img src="peper_red.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_white.png" alt="Перец" class="pepper-icon">
+                    <img src="peper_white.png" alt="Перец" class="pepper-icon">
+                </div>
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Грузия')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Грузия
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Индия')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Индия
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Ароматные')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                </div>
+                Ароматные
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Италия')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                </div>
+                Италия
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Апельсин-имбирь')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Апельсин-имбирь
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Классика')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Классика
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Мускатные')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Мускатные
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Паприка и Тимьян')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Паприка и Тимьян
+            </button>
+            <button class="recipe-button" onclick="showRecipe('BBQ')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                BBQ
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Мед и апельсин')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Мед и апельсин
+            </button>
+            <button class="recipe-button" onclick="showRecipe('Пряные')">
+                <div class="stars-container">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_y.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                    <img src="stars_n.png" alt="Звезда" class="star-icon">
+                </div>
+                Пряные
             </button>
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <!-- Страница рецепта -->
+    <div class="recipe-screen" id="recipeScreen">
+        <button class="back-button" onclick="goBack()">Назад</button>
+        <h2 class="recipe-title" id="recipeTitle">Рецепт</h2>
+        
+        <div class="input-group">
+            <div>Количество сырого мяса (кг)</div>
+            <div class="input-wrapper">
+                <input type="number" step="0.001" class="input-field" id="rawMeat" placeholder="0.000">
+            </div>
+        </div>
+        
+        <div class="or-text">или</div>
+        
+        <div class="input-group">
+            <div>Ожидаемое количество сушеного мяса (кг)</div>
+            <div class="input-wrapper">
+                <input type="number" step="0.001" class="input-field" id="driedMeat" placeholder="0.000">
+            </div>
+        </div>
+        
+        <button class="calculate-button" onclick="calculate()">Рассчитать</button>
+    </div>
+
+    <!-- Страница результата -->
+    <div class="recipe-result-screen" id="recipeResultScreen">
+        <button class="back-button-result" onclick="goBackToRecipe()">Назад</button>
+        <h2 class="recipe-result-title" id="resultTitle">Рецепт мясных палочек</h2>
+        <div class="meat-amount">Количество мяса: <span id="meatAmountDisplay">1.000</span> кг</div>
+        <div class="recipe-items-container" id="recipeItemsContainer">
+            <!-- Ингредиенты будут добавлены здесь -->
+        </div>
+    </div>
+
+    <script>
+        let currentRecipe = '';
+
+        // Рецепты
+        const recipes = {
+            'Острые': {
+                title: 'Рецепт мясных палочек "Острые"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 6,
+                    'Перец кайенский': 6,
+                    'Перец красный (индана)': 4,
+                    'Приправа для курицы (индана)': 8
+                }
+            },
+            'Азия': {
+                title: 'Рецепт мясных палочек "Азия"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 6.5,
+                    'Приправа Азия (Gurmina)': 8,
+                    'Имбирь молотый': 4,
+                    'Чили дробленый': 4
+                }
+            },
+            'Ароматные': {
+                title: 'Рецепт мясных палочек "Ароматные"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 7,
+                    'Приправа для мяса Приправия Эксклюзив': 8
+                }
+            },
+            'Грузия': {
+                title: 'Рецепт мясных палочек "Грузия"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 6.5,
+                    'Хмели Сунели (индана)': 8
+                }
+            },
+            'Индия': {
+                title: 'Рецепт мясных палочек "Индия"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 6.5,
+                    'Карри (индана)': 8
+                }
+            },
+            'Мексика': {
+                title: 'Рецепт мясных палочек "Мексика"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 5,
+                    'Приправа Мексика (Gurmina)': 8
+                }
+            },
+            'Италия': {
+                title: 'Рецепт мясных палочек "Италия"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 6.5,
+                    'Приправа для курицы с итальянскими травами и томатами (Gurmina)': 8
+                }
+            },
+            'Апельсин-имбирь': {
+                title: 'Рецепт мясных палочек "Апельсин-имбирь"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 3,
+                    'Приправа мексиканские крылышки (приправия)': 12.5
+                }
+            },
+            'Классика': {
+                title: 'Рецепт мясных палочек "Классика"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 6,
+                    'Приправа для курицы (индана)': 8
+                }
+            },
+            'Мускатные': {
+                title: 'Рецепт мясных палочек "Мускатные"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 6,
+                    'Приправа для шашлыка индана': 8
+                }
+            },
+            'Паприка и Тимьян': {
+                title: 'Рецепт мясных палочек "Паприка и Тимьян"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 7,
+                    'Приправа для курицы (с чесноком паприкой и тимьяном)': 8
+                }
+            },
+            'BBQ': {
+                title: 'Рецепт мясных палочек "BBQ"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 3,
+                    'Ребра барбекю Приправия': 12.5
+                }
+            },
+            'Мед и апельсин': {
+                title: 'Рецепт мясных палочек "Мед и апельсин"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 6,
+                    'Приправа для курицы с мёдом, цедрой апельсина и перцами (Gurmina)': 8
+                }
+            },
+            'Пряные': {
+                title: 'Рецепт мясных палочек "Пряные"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 7,
+                    'Смесь перцев индана': 8
+                }
+            },
+            'Каролина Рипер': {
+                title: 'Рецепт мясных палочек "Каролина Рипер"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 7,
+                    'Перец каролина рипер': 1.7,
+                    'Приправа для курицы (индана)': 8
+                }
+            },
+            'Каррибы': {
+                title: 'Рецепт мясных палочек "Каррибы"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 0,
+                    'Приправа карибиан джерки RUB': 18
+                }
+            },
+            'Португалия': {
+                title: 'Рецепт мясных палочек "Португалия"',
+                ingredients: {
+                    'Соль нитритно посолочная': 7,
+                    'Соль поваренная': 0,
+                    'Приправа португалиан пири пири RUB': 18
+                }
+            }
+        };
+
+        // Показываем экран с рецептом
+        function showRecipe(recipeName) {
+            currentRecipe = recipeName;
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('recipeScreen').style.display = 'block';
+            document.getElementById('recipeTitle').textContent = recipeName;
+            
+            // Очищаем поля ввода
+            document.getElementById('rawMeat').value = '';
+            document.getElementById('driedMeat').value = '';
+        }
+
+        // Возвращаемся на главный экран
+        function goBack() {
+            document.getElementById('recipeScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+        }
+
+        // Возвращаемся к экрану расчета
+        function goBackToRecipe() {
+            document.getElementById('recipeResultScreen').style.display = 'none';
+            document.getElementById('recipeScreen').style.display = 'block';
+        }
+
+        // Обработчики событий для полей ввода
+        document.getElementById('rawMeat').addEventListener('input', function() {
+            const rawValue = parseFloat(this.value);
+            if (!isNaN(rawValue)) {
+                const driedValue = (rawValue * 0.35).toFixed(3);
+                document.getElementById('driedMeat').value = driedValue;
+            } else {
+                document.getElementById('driedMeat').value = '';
+            }
+        });
+
+        document.getElementById('driedMeat').addEventListener('input', function() {
+            const driedValue = parseFloat(this.value);
+            if (!isNaN(driedValue)) {
+                const rawValue = (driedValue / 0.35).toFixed(3);
+                document.getElementById('rawMeat').value = rawValue;
+            } else {
+                document.getElementById('rawMeat').value = '';
+            }
+        });
+
+        // Функция расчета
+        function calculate() {
+            const rawMeat = parseFloat(document.getElementById('rawMeat').value);
+            const driedMeat = parseFloat(document.getElementById('driedMeat').value);
+            
+            if (rawMeat || driedMeat) {
+                // Используем значение сырого мяса для расчета
+                let meatAmount = rawMeat;
+                if (!meatAmount && driedMeat) {
+                    meatAmount = driedMeat / 0.35;
+                }
+                
+                if (recipes[currentRecipe]) {
+                    const recipe = recipes[currentRecipe];
+                    
+                    // Обновляем заголовок
+                    document.getElementById('resultTitle').textContent = recipe.title;
+                    
+                    // Отображаем количество мяса
+                    document.getElementById('meatAmountDisplay').textContent = meatAmount.toFixed(3);
+                    
+                    // Очищаем контейнер с ингредиентами
+                    const container = document.getElementById('recipeItemsContainer');
+                    container.innerHTML = '';
+                    
+                    // Добавляем ингредиенты
+                    for (const [ingredient, baseAmount] of Object.entries(recipe.ingredients)) {
+                        const amount = (baseAmount * meatAmount).toFixed(1);
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'recipe-item';
+                        itemDiv.innerHTML = `
+                            <span class="ingredient-name">${ingredient}:</span>
+                            <span class="ingredient-amount">${amount} г</span>
+                        `;
+                        container.appendChild(itemDiv);
+                    }
+                    
+                    // Переходим к экрану с результатом
+                    document.getElementById('recipeScreen').style.display = 'none';
+                    document.getElementById('recipeResultScreen').style.display = 'block';
+                } else {
+                    alert(`Расчет для рецепта "${currentRecipe}" выполнен!`);
+                }
+            } else {
+                alert('Пожалуйста, введите значение');
+            }
+        }
+    </script>
 </body>
 </html>
